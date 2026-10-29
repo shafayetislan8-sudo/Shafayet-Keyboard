@@ -8,6 +8,5 @@ local.properties
 crashreporting.properties
 keystore.properties
 key.jks
-stable/
 
 *.apk
