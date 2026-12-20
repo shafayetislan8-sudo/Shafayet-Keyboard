@@ -21,16 +21,20 @@ import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.Gravity;
 import android.widget.FrameLayout;
 
 import org.futo.inputmethod.accessibility.AccessibilityUtils;
 import org.futo.inputmethod.keyboard.MainKeyboardView;
 import org.futo.inputmethod.latin.suggestions.MoreSuggestionsView;
 import org.futo.inputmethod.latin.suggestions.SuggestionStripView;
+import org.futo.inputmethod.latin.settings.Settings;
+import org.futo.inputmethod.latin.uix.PreferenceUtils;
 
 public final class InputView extends FrameLayout {
     private final Rect mInputViewRect = new Rect();
     private MainKeyboardView mMainKeyboardView;
+    private View mMainKeyboardFrame;
     private MotionEventForwarder<?, ?> mActiveForwarder;
 
     public InputView(final Context context, final AttributeSet attrs) {
@@ -41,6 +45,39 @@ public final class InputView extends FrameLayout {
     protected void onFinishInflate() {
         super.onFinishInflate();
         mMainKeyboardView = (MainKeyboardView) findViewById(R.id.keyboard_view);
+        mMainKeyboardFrame = findViewById(R.id.main_keyboard_frame);
+        applyOneHandedMode();
+    }
+
+
+    private void applyOneHandedMode() {
+        if (mMainKeyboardFrame == null) return;
+        final int mode = PreferenceUtils.getDefaultSharedPreferences(getContext())
+                .getInt(Settings.PREF_ONE_HANDED_MODE, Settings.ONE_HANDED_MODE_OFF);
+        final FrameLayout.LayoutParams params =
+                (FrameLayout.LayoutParams) mMainKeyboardFrame.getLayoutParams();
+        if (mode == Settings.ONE_HANDED_MODE_OFF) {
+            mMainKeyboardFrame.setScaleX(1.0f);
+            params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        } else {
+            mMainKeyboardFrame.setScaleX(0.78f);
+            params.gravity = Gravity.BOTTOM | (mode == Settings.ONE_HANDED_MODE_RIGHT
+                    ? Gravity.RIGHT : Gravity.LEFT);
+        }
+        mMainKeyboardFrame.setLayoutParams(params);
+        mMainKeyboardFrame.setPivotX(mode == Settings.ONE_HANDED_MODE_RIGHT
+                ? mMainKeyboardFrame.getWidth() : 0f);
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (mMainKeyboardFrame != null) {
+            final int mode = PreferenceUtils.getDefaultSharedPreferences(getContext())
+                    .getInt(Settings.PREF_ONE_HANDED_MODE, Settings.ONE_HANDED_MODE_OFF);
+            mMainKeyboardFrame.setPivotX(mode == Settings.ONE_HANDED_MODE_RIGHT
+                    ? mMainKeyboardFrame.getWidth() : 0f);
+        }
     }
 
     public void setKeyboardTopPadding(final int keyboardTopPadding) {
