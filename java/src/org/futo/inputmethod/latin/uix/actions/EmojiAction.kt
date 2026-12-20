@@ -453,7 +453,7 @@ fun Emojis(
                                 onToggleFavorite(popupInfo.emoji)
                                 popupIsActive = false
                             }, modifier = Modifier.width(42.dp).height(42.dp)) {
-                                Text(if (isFavorite(popupInfo.emoji.emoji)) "★" else "☆", modifier = Modifier.align(Alignment.Center))
+                                Box(contentAlignment = Alignment.Center) { Text(if (isFavorite(popupInfo.emoji.emoji)) "★" else "☆") }
                             }
                             if (popupInfo.emoji.skinTones) generateSkinToneVariants(popupInfo.emoji.emoji, emojiMap).map { emoji ->
                                 IconButton(
