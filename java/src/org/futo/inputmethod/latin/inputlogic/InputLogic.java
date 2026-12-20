@@ -160,7 +160,8 @@ public final class InputLogic {
             candidates.add(primary);
         }
 
-        // Variation 1: 'o' vs 'O' (inherent vowel vs o-kar \u09CB)
+                if (candidates.size() < 5) {
+// Variation 1: 'o' vs 'O' (inherent vowel vs o-kar \u09CB)
         if (raw.contains("o")) {
             final String altO = parser.toBangla(raw.replace('o', 'O'));
             if (altO != null && !altO.isEmpty() && !candidates.contains(altO)) {
@@ -173,7 +174,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 2: trailing 'o' / without trailing 'o'
+                }
+
+        if (candidates.size() < 5) {
+// Variation 2: trailing 'o' / without trailing 'o'
         if (raw.endsWith("o") || raw.endsWith("O")) {
             if (raw.length() > 2) {
                 final String alt = parser.toBangla(raw.substring(0, raw.length() - 1));
@@ -192,7 +196,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 3: 's' vs 'sh' / 'S' (donto-sho vs talobbo-sho)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 3: 's' vs 'sh' / 'S' (donto-sho vs talobbo-sho)
         if (raw.contains("sh")) {
             final String sWord = raw.replace("sh", "s");
             final String alt = parser.toBangla(sWord);
@@ -219,7 +226,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 4: 'r' vs 'R' (ro vs Dho/rho)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 4: 'r' vs 'R' (ro vs Dho/rho)
         if (raw.contains("r")) {
             final String alt = parser.toBangla(raw.replace('r', 'R'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -232,7 +242,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 5: 'j' vs 'z' (jo vs jo-fola / ya)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 5: 'j' vs 'z' (jo vs jo-fola / ya)
         if (raw.contains("j")) {
             final String alt = parser.toBangla(raw.replace('j', 'z'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -245,7 +258,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 6: 't' vs 'T' (to vs To)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 6: 't' vs 'T' (to vs To)
         if (raw.contains("t")) {
             final String alt = parser.toBangla(raw.replace('t', 'T'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -258,7 +274,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 7: 'd' vs 'D' (do vs Do)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 7: 'd' vs 'D' (do vs Do)
         if (raw.contains("d")) {
             final String alt = parser.toBangla(raw.replace('d', 'D'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -271,7 +290,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 8: 'n' vs 'N' (donto-no vs murdho-no)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 8: 'n' vs 'N' (donto-no vs murdho-no)
         if (raw.contains("n")) {
             final String alt = parser.toBangla(raw.replace('n', 'N'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -284,7 +306,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 9: 'i' vs 'I' (hrosho-i vs dirgho-i)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 9: 'i' vs 'I' (hrosho-i vs dirgho-i)
         if (raw.contains("i")) {
             final String alt = parser.toBangla(raw.replace('i', 'I'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -297,7 +322,10 @@ public final class InputLogic {
             }
         }
 
-        // Variation 10: 'u' vs 'U' (hrosho-u vs dirgho-u)
+                }
+
+        if (candidates.size() < 5) {
+// Variation 10: 'u' vs 'U' (hrosho-u vs dirgho-u)
         if (raw.contains("u")) {
             final String alt = parser.toBangla(raw.replace('u', 'U'));
             if (alt != null && !alt.isEmpty() && !candidates.contains(alt)) {
@@ -310,7 +338,9 @@ public final class InputLogic {
             }
         }
 
-        // Keep maximum 5 candidates
+                }
+
+// Keep maximum 5 candidates
         while (candidates.size() > 5) {
             candidates.remove(candidates.size() - 1);
         }
