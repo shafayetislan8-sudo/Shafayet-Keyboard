@@ -749,6 +749,22 @@ fun EmojiGrid(
             },
             isFavorite = { value -> favoriteEmojis.any { it.emoji == value } }
         )
+
+        if (!isSearching && !keyboardShown) {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LettersKey(onExit)
+                    Spacer(modifier = Modifier.weight(1.0f))
+                    BackspaceKey(onBackspace)
+                }
+            }
+        }
     }
 }
 
