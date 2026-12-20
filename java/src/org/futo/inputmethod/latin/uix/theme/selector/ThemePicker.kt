@@ -133,7 +133,7 @@ fun ThemePreview(theme: ThemeOption, isSelected: Boolean = false, overrideName: 
                     .fillMaxSize()
                     .padding(8.dp)
             ) {
-                if (theme.key == "OrbitTheme") {
+                if (theme.key == "OrbitTheme" || theme.key == "OrbitLightTheme") {
                     OrbitPreviewKeyboard()
                 } else {
                     // Spacebar
