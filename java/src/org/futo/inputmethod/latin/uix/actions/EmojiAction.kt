@@ -698,6 +698,22 @@ fun EmojiGrid(
     }
 
     Column {
+        // Redmi-style category strip stays above the emoji grid.
+        if(!isSearching) {
+            EmojiNavigation(
+                showKeys = false,
+                onExit = onExit,
+                onBackspace = onBackspace,
+                categories = listOf(
+                    CategoryItem("Recent"), CategoryItem("Favorites")
+                ) + categorizedEmojis.filterIsInstance<CategoryItem>(),
+                activeCategoryItem = currentCategory.value,
+                goToCategory = {
+                    jumpCategory.value = it
+                }
+            )
+        }
+
         Emojis(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
@@ -733,21 +749,6 @@ fun EmojiGrid(
             },
             isFavorite = { value -> favoriteEmojis.any { it.emoji == value } }
         )
-
-        if(!isSearching) {
-            EmojiNavigation(
-                showKeys = !keyboardShown,
-                onExit = onExit,
-                onBackspace = onBackspace,
-                categories = listOf(
-                    CategoryItem("Recent"), CategoryItem("Favorites")
-                ) + categorizedEmojis.filterIsInstance<CategoryItem>(),
-                activeCategoryItem = currentCategory.value,
-                goToCategory = {
-                    jumpCategory.value = it
-                }
-            )
-        }
     }
 }
 
