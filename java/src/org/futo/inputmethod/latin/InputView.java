@@ -52,7 +52,7 @@ public final class InputView extends FrameLayout {
 
     private void applyOneHandedMode() {
         if (mMainKeyboardFrame == null) return;
-        final int mode = PreferenceUtils.getDefaultSharedPreferences(getContext())
+        final int mode = PreferenceUtils.INSTANCE.getDefaultSharedPreferences(getContext())
                 .getInt(Settings.PREF_ONE_HANDED_MODE, Settings.ONE_HANDED_MODE_OFF);
         final FrameLayout.LayoutParams params =
                 (FrameLayout.LayoutParams) mMainKeyboardFrame.getLayoutParams();
