@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 
 val lastUsedEmoji = stringPreferencesKey("last_used_emoji")
 val lastUsedColor = stringPreferencesKey("last_used_color")
+val favoriteEmojisKey = stringPreferencesKey("favorite_emojis")
 
 val DEFAULT_RECENT_EMOJIS = listOf(
     "😂", "❤️", "😍", "🤣", "😊", "🙏", "😭", "😘",
@@ -63,6 +64,20 @@ object EmojiTracker {
             userEmojis.take(48)
         } else {
             combined.take(36)
+        }
+    }
+
+    suspend fun Context.getFavoriteEmojis(): List<String> {
+        if(isDeviceLocked) return emptyList()
+        return getSetting(favoriteEmojisKey, "").split("<|>").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    }
+
+    suspend fun Context.toggleFavoriteEmoji(emoji: String) {
+        if(isDeviceLocked) return
+        dataStore.edit { prefs ->
+            val current = (prefs[favoriteEmojisKey] ?: "").split("<|>").map { it.trim() }.filter { it.isNotEmpty() }.distinct().toMutableList()
+            if (emoji in current) current.remove(emoji) else if (current.size < 96) current.add(0, emoji)
+            prefs[favoriteEmojisKey] = current.joinToString("<|>")
         }
     }
 
