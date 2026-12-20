@@ -103,6 +103,8 @@ import org.futo.inputmethod.latin.uix.ActionWindow
 import org.futo.inputmethod.latin.uix.AutoFitText
 import org.futo.inputmethod.latin.uix.DialogRequestItem
 import org.futo.inputmethod.latin.uix.EmojiTracker.getRecentEmojis
+import org.futo.inputmethod.latin.uix.EmojiTracker.getFavoriteEmojis
+import org.futo.inputmethod.latin.uix.EmojiTracker.toggleFavoriteEmoji
 import org.futo.inputmethod.latin.uix.EmojiTracker.resetRecentEmojis
 import org.futo.inputmethod.latin.uix.EmojiTracker.useEmoji
 import org.futo.inputmethod.latin.uix.PersistentActionState
@@ -220,12 +222,10 @@ class EmojiGridAdapter(
                 onClick(emoji)
             }
 
-            emojiView.isLongClickable = emoji.skinTones
-            if (emoji.skinTones) {
-                emojiView.setOnLongClickListener {
-                    onSelectSkinTone(PopupInfo(emoji, it.x.roundToInt() + it.width / 2, it.y.roundToInt() + it.height / 2))
-                    emojiView.isLongClickable
-                }
+            emojiView.isLongClickable = true
+            emojiView.setOnLongClickListener {
+                onSelectSkinTone(PopupInfo(emoji, it.x.roundToInt() + it.width / 2, it.y.roundToInt() + it.height / 2))
+                true
             }
         }
     }
@@ -303,7 +303,9 @@ fun Emojis(
     modifier: Modifier = Modifier,
     emojiMap: Map<String, EmojiItem>,
     currentCategory: MutableState<CategoryItem>,
-    jumpCategory: MutableState<CategoryItem?>
+    jumpCategory: MutableState<CategoryItem?>,
+    onToggleFavorite: (EmojiItem) -> Unit,
+    isFavorite: (String) -> Boolean
 ) {
     val emojiWidth = with(LocalDensity.current) {
         remember {
@@ -446,7 +448,13 @@ fun Emojis(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row {
-                            generateSkinToneVariants(popupInfo.emoji.emoji, emojiMap).map { emoji ->
+                            IconButton(onClick = {
+                                onToggleFavorite(popupInfo.emoji)
+                                popupIsActive = false
+                            }, modifier = Modifier.width(42.dp).height(42.dp)) {
+                                Text(if (isFavorite(popupInfo.emoji.emoji)) "★" else "☆", modifier = Modifier.align(Alignment.Center))
+                            }
+                            if (popupInfo.emoji.skinTones) generateSkinToneVariants(popupInfo.emoji.emoji, emojiMap).map { emoji ->
                                 IconButton(
                                     onClick = {
                                         onClick(
@@ -637,12 +645,17 @@ fun EmojiGrid(
 ) {
     val context = LocalContext.current
     var recentEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
+    var favoriteEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
+    val scope = rememberCoroutineScope()
 
     // Load persisted recents without blocking the UI thread. Keep this state live so
     // selecting an emoji immediately updates the Recent section, just like a keyboard.
     LaunchedEffect(context) {
         recentEmojis = context.getRecentEmojis().map {
             EmojiItem(it, description = "", category = "", skinTones = false, tags = listOf(), aliases = listOf())
+        }
+        favoriteEmojis = context.getFavoriteEmojis().map {
+            EmojiItem(it, description = "", category = "Favorites", skinTones = false, tags = listOf(), aliases = listOf())
         }
     }
 
@@ -667,7 +680,8 @@ fun EmojiGrid(
     val jumpCategory: MutableState<CategoryItem?> = remember { mutableStateOf(null) }
 
 
-    var emojiList = listOf(CategoryItem("Recent")) + recentEmojis.map { EmojiItemItem(it) } + categorizedEmojis
+    var emojiList = listOf(CategoryItem("Recent")) + recentEmojis.map { EmojiItemItem(it) } +
+        listOf(CategoryItem("Favorites")) + favoriteEmojis.map { EmojiItemItem(it) } + categorizedEmojis
 
     if(isSearching) {
         emojiList = emojiList.filterIsInstance<EmojiItemItem>().searchMultiple(searchFilter) { item ->
@@ -707,7 +721,16 @@ fun EmojiGrid(
             },
             emojiMap = emojiMap,
             currentCategory = currentCategory,
-            jumpCategory = jumpCategory
+            jumpCategory = jumpCategory,
+            onToggleFavorite = { selected ->
+                scope.launch {
+                    context.toggleFavoriteEmoji(selected.emoji)
+                    favoriteEmojis = context.getFavoriteEmojis().map {
+                        EmojiItem(it, description = "", category = "Favorites", skinTones = false, tags = listOf(), aliases = listOf())
+                    }
+                }
+            },
+            isFavorite = { value -> favoriteEmojis.any { it.emoji == value } }
         )
 
         if(!isSearching) {
