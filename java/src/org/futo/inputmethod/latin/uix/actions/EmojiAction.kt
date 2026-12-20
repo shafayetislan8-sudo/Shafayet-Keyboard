@@ -636,8 +636,12 @@ fun EmojiGrid(
     searchFilter: String
 ) {
     val context = LocalContext.current
-    val recentEmojis = remember {
-        runBlocking { context.getRecentEmojis() }.map {
+    var recentEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
+
+    // Load persisted recents without blocking the UI thread. Keep this state live so
+    // selecting an emoji immediately updates the Recent section, just like a keyboard.
+    LaunchedEffect(context) {
+        recentEmojis = context.getRecentEmojis().map {
             EmojiItem(it, description = "", category = "", skinTones = false, tags = listOf(), aliases = listOf())
         }
     }
@@ -695,7 +699,12 @@ fun EmojiGrid(
                     keyBackground.draw(this.drawContext.canvas.nativeCanvas)
                 },
             emojis = emojiList,
-            onClick = onClick,
+            onClick = { selected ->
+                recentEmojis = (listOf(selected) + recentEmojis.filterNot {
+                    it.emoji == selected.emoji
+                }).take(48)
+                onClick(selected)
+            },
             emojiMap = emojiMap,
             currentCategory = currentCategory,
             jumpCategory = jumpCategory
@@ -900,10 +909,10 @@ val EmojiAction = Action(
                             listOf(
                                 DialogRequestItem("Cancel") {},
                                 DialogRequestItem("Clear") {
-                                    runBlocking {
+                                    manager.getLifecycleScope().launch {
                                         manager.getContext().resetRecentEmojis()
+                                        manager.closeActionWindow()
                                     }
-                                    manager.closeActionWindow()
                                 },
                             ),
                             {}
