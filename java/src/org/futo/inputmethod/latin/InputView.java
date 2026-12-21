@@ -73,7 +73,7 @@ public final class InputView extends FrameLayout {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         if (mMainKeyboardFrame != null) {
-            final int mode = PreferenceUtils.getDefaultSharedPreferences(getContext())
+            final int mode = PreferenceUtils.INSTANCE.getDefaultSharedPreferences(getContext())
                     .getInt(Settings.PREF_ONE_HANDED_MODE, Settings.ONE_HANDED_MODE_OFF);
             mMainKeyboardFrame.setPivotX(mode == Settings.ONE_HANDED_MODE_RIGHT
                     ? mMainKeyboardFrame.getWidth() : 0f);
