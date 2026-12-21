@@ -12,6 +12,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 data class AppUpdate(
+    val versionCode: Int,
     val versionName: String,
     val releaseTitle: String,
     val releaseNotes: String,
@@ -117,12 +118,12 @@ object UpdateChecker {
     }
 
     fun cleanReleaseNotes(raw: String): String =
-        raw.replace(Regex("""^#+\\s*""", RegexOption.MULTILINE), "")
+        raw.replace(Regex("""^#+\s*""", RegexOption.MULTILINE), "")
             .replace("**", "")
             .replace("__", "")
             .trim()
 
-    private val VERSION_REGEX = Regex("""(\\d+(?:\\.\\d+)+)""")
+    private val VERSION_REGEX = Regex("""(\d+(?:\.\d+)+)""")
 
     fun extractVersion(raw: String): String =
         VERSION_REGEX.find(raw)?.value ?: raw.filter { it.isDigit() || it == '.' }.trim('.')
