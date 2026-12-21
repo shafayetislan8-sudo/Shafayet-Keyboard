@@ -94,6 +94,7 @@ import org.futo.inputmethod.latin.suggestions.SuggestionStripView
 import org.futo.inputmethod.latin.uix.actions.FavoriteActions
 import org.futo.inputmethod.latin.uix.actions.MoreActionsAction
 import org.futo.inputmethod.latin.uix.actions.PinnedActions
+import org.futo.inputmethod.latin.uix.actions.VoiceInputAction
 import org.futo.inputmethod.latin.uix.actions.toActionList
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
@@ -624,8 +625,10 @@ fun RowScope.PinnedActionItems(onSelect: (Action) -> Unit, onLongSelect: (Action
         PinnedActions.default
     }
 
+    // Keep the microphone directly accessible on the keyboard's top action row,
+    // even when an existing user's saved pinned-action list predates voice input.
     val actionItems = remember(actions) {
-        actions.toActionList()
+        (actions.toActionList() + VoiceInputAction).distinctBy { it.name }
     }
 
     actionItems.forEach {
