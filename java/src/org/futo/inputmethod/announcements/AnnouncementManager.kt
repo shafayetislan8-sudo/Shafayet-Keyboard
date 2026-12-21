@@ -69,7 +69,9 @@ class AnnouncementManager(private val context: Context) {
     }
 
     private suspend fun fetchRemoteAnnouncement(): Announcement? = withContext(Dispatchers.IO) {
-        fetchFromUrl(endpointUrl)
+        // Third-party announcement feeds are disabled. App updates are checked
+        // exclusively through this project's own GitHub Releases.
+        if (endpointUrl.isBlank()) null else fetchFromUrl(endpointUrl)
     }
 
     private fun fetchFromUrl(urlString: String): Announcement? {
@@ -79,7 +81,7 @@ class AnnouncementManager(private val context: Context) {
                 requestMethod = "GET"
                 connectTimeout = 5000
                 readTimeout = 5000
-                setRequestProperty("User-Agent", "OrbitBoard/${BuildConfig.VERSION_NAME}")
+                setRequestProperty("User-Agent", "Shafayet-Keyboard/${BuildConfig.VERSION_NAME}")
                 setRequestProperty("Accept", "application/json")
             }
 
@@ -94,8 +96,7 @@ class AnnouncementManager(private val context: Context) {
     }
 
     companion object {
-        const val DEFAULT_ANNOUNCEMENT_URL =
-            "https://raw.githubusercontent.com/fahitakrim/my-artifacts/main/apps/orbitboard/announcements.json"
+        const val DEFAULT_ANNOUNCEMENT_URL = ""
 
         @Volatile
         private var instance: AnnouncementManager? = null
