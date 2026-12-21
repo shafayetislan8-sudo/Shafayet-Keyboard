@@ -333,8 +333,16 @@ fun Emojis(
         )
     }
 
+    // Precompute category boundaries once per data change instead of scanning the
+    // complete emoji list on every RecyclerView scroll callback.
+    val categoryPositions = remember(emojis) {
+        emojis.indices.filter { emojis[it] is CategoryItem }
+    }
+
     LaunchedEffect(emojis) {
-        emojiAdapter.submitList(emojis)
+        if (emojiAdapter.currentList !== emojis && emojiAdapter.currentList != emojis) {
+            emojiAdapter.submitList(emojis)
+        }
     }
 
     var viewWidth by remember { mutableIntStateOf(0) }
@@ -345,6 +353,11 @@ fun Emojis(
         AndroidView(
             factory = { context ->
                 RecyclerView(context).apply {
+                    setHasFixedSize(true)
+                    itemAnimator = null
+                    isNestedScrollingEnabled = false
+                    setItemViewCacheSize(24)
+                    overScrollMode = View.OVER_SCROLL_NEVER
                     layoutManager = GridLayoutManager(context, 8).apply {
                         spanSizeLookup = object : SpanSizeLookup() {
                             override fun getSpanSize(position: Int): Int {
@@ -365,17 +378,20 @@ fun Emojis(
                             val firstVisiblePosition = layoutManager.findFirstVisibleItemPosition()
                             val lastVisiblePosition = layoutManager.findLastCompletelyVisibleItemPosition()
 
-                            val finalCategoryIndex = emojis.indexOfLast { it is CategoryItem }
-                            if(finalCategoryIndex == -1) return
+                            if (categoryPositions.isEmpty()) return
 
-                            if(finalCategoryIndex < lastVisiblePosition) {
-                                currentCategory.value = emojis[finalCategoryIndex] as CategoryItem
+                            val categoryIndex = if (categoryPositions.last() < lastVisiblePosition) {
+                                categoryPositions.last()
                             } else {
-                                val itm = emojis.subList(0, firstVisiblePosition + 1)
-                                    .lastOrNull { it is CategoryItem }
+                                val insertionPoint = categoryPositions.binarySearch(firstVisiblePosition)
+                                val target = if (insertionPoint >= 0) insertionPoint else (-insertionPoint - 2)
+                                if (target >= 0) categoryPositions[target] else -1
+                            }
 
-                                if (itm != null) {
-                                    currentCategory.value = itm as CategoryItem
+                            if (categoryIndex >= 0) {
+                                val category = emojis[categoryIndex] as CategoryItem
+                                if (currentCategory.value != category) {
+                                    currentCategory.value = category
                                 }
                             }
                         }
