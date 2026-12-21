@@ -67,7 +67,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.futo.inputmethod.accessibility.AccessibilityUtils
 import org.futo.inputmethod.latin.AudioAndHapticFeedbackManager
-import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.LanguageSwitcherDialog
 import org.futo.inputmethod.latin.LatinIME
 import org.futo.inputmethod.latin.R
@@ -92,7 +91,6 @@ import org.futo.inputmethod.updates.DISABLE_UPDATE_REMINDER
 import org.futo.inputmethod.updates.autoDeferManualUpdateIfNeeded
 import org.futo.inputmethod.updates.deferManualUpdate
 import org.futo.inputmethod.updates.isManualUpdateTimeExpired
-import org.futo.inputmethod.updates.openManualUpdateCheck
 import org.futo.inputmethod.updates.retrieveSavedLastUpdateCheckResult
 import java.util.Locale
 import org.futo.voiceinput.shared.ui.FakeToast
@@ -681,13 +679,12 @@ class UixManager(private val latinIME: LatinIME) {
     }
 
     suspend fun showUpdateNoticeIfNeeded() {
-        if(!BuildConfig.UPDATE_CHECKING) return
-
+        // Use only the saved result from the Shafayet Keyboard GitHub Releases checker.
         autoDeferManualUpdateIfNeeded(latinIME)
 
         val updateInfo = retrieveSavedLastUpdateCheckResult(latinIME)
-        if(updateInfo != null && updateInfo.isNewer()) {
-            if(!latinIME.getSetting(DISABLE_UPDATE_REMINDER)) {
+        if (updateInfo != null && updateInfo.isNewer()) {
+            if (!latinIME.getSetting(DISABLE_UPDATE_REMINDER)) {
                 numSuggestionsSinceNotice = 0
                 currentNotice.value = object : ImportantNotice {
                     @Composable
@@ -701,41 +698,40 @@ class UixManager(private val latinIME: LatinIME) {
 
                     override fun onOpen(context: Context) {
                         currentNotice.value = null
-
                         val intent = Intent(context, SettingsActivity::class.java)
                         intent.putExtra("navDest", "update")
-
                         if (context !is Activity) {
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
-
                         context.startActivity(intent)
                     }
                 }
             }
-        } else {
-            if(isManualUpdateTimeExpired(latinIME)) {
-                numSuggestionsSinceNotice = 0
-                currentNotice.value = object : ImportantNotice {
-                    @Composable
-                    override fun getText(): String {
-                        return "Please tap to check for updates"
-                    }
-
-                    override fun onDismiss(context: Context) {
-                        currentNotice.value = null
-                    }
-
-                    override fun onOpen(context: Context) {
-                        currentNotice.value = null
-                        context.openManualUpdateCheck()
-
-                        runBlocking {
-                            deferManualUpdate(latinIME)
-                        }
-                    }
+        } else if (isManualUpdateTimeExpired(latinIME)) {
+            numSuggestionsSinceNotice = 0
+            currentNotice.value = object : ImportantNotice {
+                @Composable
+                override fun getText(): String {
+                    return "Please tap to check for updates"
                 }
 
+                override fun onDismiss(context: Context) {
+                    currentNotice.value = null
+                }
+
+                override fun onOpen(context: Context) {
+                    currentNotice.value = null
+                    val intent = Intent(context, SettingsActivity::class.java)
+                    intent.putExtra("navDest", "update")
+                    if (context !is Activity) {
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(intent)
+
+                    runBlocking {
+                        deferManualUpdate(latinIME)
+                    }
+                }
             }
         }
     }
