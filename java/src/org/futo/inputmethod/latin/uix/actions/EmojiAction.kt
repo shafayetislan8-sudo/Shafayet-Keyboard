@@ -757,9 +757,13 @@ fun EmojiGrid(
                 },
             emojis = emojiList,
             onClick = { selected ->
+                // Persist from the grid itself so every selection path updates Recent.
                 recentEmojis = (listOf(selected) + recentEmojis.filterNot {
                     it.emoji == selected.emoji
                 }).take(48)
+                scope.launch(Dispatchers.IO) {
+                    context.useEmoji(selected.emoji)
+                }
                 onClick(selected)
             },
             emojiMap = emojiMap,
@@ -951,9 +955,6 @@ val EmojiAction = Action(
                 state.emojis.value?.let { emojis ->
                     EmojiGrid(onClick = {
                         manager.typeText(it.emoji)
-                        manager.getLifecycleScope().launch {
-                            manager.getContext().useEmoji(it.emoji)
-                        }
                         manager.performHapticAndAudioFeedback(Constants.CODE_EMOJI, view)
                     }, onExit = {
                         manager.closeActionWindow()
