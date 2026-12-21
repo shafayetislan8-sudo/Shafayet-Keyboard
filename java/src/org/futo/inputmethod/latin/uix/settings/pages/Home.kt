@@ -286,6 +286,19 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
                     navigate = { navController.navigate("predictiveText") },
                     icon = painterResource(id = R.drawable.text_prediction)
                 )
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(DividerColor)
+                )
+                NavigationItem(
+                    title = "Voice Typing",
+                    subtitle = "Microphone input and voice model settings",
+                    style = NavigationItemStyle.HomeTertiary,
+                    navigate = { navController.navigate("voiceInput") },
+                    icon = painterResource(id = R.drawable.mic_fill)
+                )
 
             }
 
