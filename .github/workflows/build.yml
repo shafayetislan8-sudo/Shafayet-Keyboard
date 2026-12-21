@@ -2,7 +2,7 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/premium-upgrade-phase1]
   pull_request:
     branches: [main]
 jobs:
@@ -25,7 +25,13 @@ jobs:
           export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/25.2.9519653
           chmod +x gradlew
           ./gradlew assembleStableDebug --no-daemon
+      - name: Verify single universal APK
+        run: |
+          APK_COUNT=$(find build/outputs/apk/stable/debug -maxdepth 1 -type f -name '*.apk' | wc -l)
+          test "$APK_COUNT" -eq 1
+          cp build/outputs/apk/stable/debug/*.apk Shafayet-Keyboard-universal.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Shafayet-Keyboard-apk
-          path: build/outputs/apk/**/*.apk
+          name: Shafayet-Keyboard-Universal-APK
+          path: Shafayet-Keyboard-universal.apk
+          if-no-files-found: error
