@@ -58,6 +58,7 @@ fun scheduleUpdateCheckingJob(context: Context) {
     val jobScheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
     val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     notificationManager.cancel(LEGACY_NOTIFICATION_ID)
+    notificationManager.cancel(NOTIFICATION_ID)
 
     val builder = JobInfo.Builder(
         JOB_ID,
