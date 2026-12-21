@@ -76,30 +76,6 @@ fun FacebookBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) 
 }
 
 @Composable
-fun XBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val path = Path().apply {
-            moveTo(w * 0.08f, h * 0.08f)
-            lineTo(w * 0.42f, h * 0.54f)
-            lineTo(w * 0.08f, h * 0.92f)
-            lineTo(w * 0.22f, h * 0.92f)
-            lineTo(w * 0.48f, h * 0.62f)
-            lineTo(w * 0.73f, h * 0.92f)
-            lineTo(w * 0.92f, h * 0.92f)
-            lineTo(w * 0.56f, h * 0.44f)
-            lineTo(w * 0.88f, h * 0.08f)
-            lineTo(w * 0.74f, h * 0.08f)
-            lineTo(w * 0.50f, h * 0.35f)
-            lineTo(w * 0.27f, h * 0.08f)
-            close()
-        }
-        drawPath(path, color = tint)
-    }
-}
-
-@Composable
 fun InstagramBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -221,7 +197,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .clickable {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://www.instagram.com/itz_shafayetshafi")
+                                Uri.parse("https://www.instagram.com/itz_shafayetshafi?dmpr=MXh4ZXdndHowOWo5ZA==")
                             ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                             context.startActivity(intent)
                         },
