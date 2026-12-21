@@ -153,7 +153,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
 
                 Column {
                     Text(
-                        text = "Fahim Takrim",
+                        text = "Shafayet Islam",
                         fontFamily = Doto,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
@@ -184,7 +184,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .clickable {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://www.facebook.com/profile.php?id=61592810150809")
+                                Uri.parse("https://www.facebook.com/share/1QDX9W318n/")
                             ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                             context.startActivity(intent)
                         },
@@ -193,7 +193,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                     FacebookBrandIcon(modifier = Modifier.size(16.dp), tint = Color.White)
                 }
 
-                // X (Twitter)
+                // Instagram
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -203,34 +203,15 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .clickable {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://x.com/TakrimFahim")
-                            ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-                            context.startActivity(intent)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    XBrandIcon(modifier = Modifier.size(16.dp), tint = Color.White)
-                }
-
-                // GitHub
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(SurfaceVariant)
-                        .border(1.dp, CardBorder, CircleShape)
-                        .clickable {
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/fahitakrim")
+                                Uri.parse("https://www.instagram.com/itz_shafayetshafi")
                             ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                             context.startActivity(intent)
                         },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.code),
-                        contentDescription = "GitHub",
+                        painter = painterResource(id = R.drawable.instagram),
+                        contentDescription = "Instagram",
                         tint = Color.White,
                         modifier = Modifier.size(16.dp)
                     )
@@ -245,7 +226,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .border(1.dp, CardBorder, CircleShape)
                         .clickable {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = Uri.parse("mailto:itz.takrim@gmail.com")
+                                data = Uri.parse("mailto:Shafayetislam28122006@gmail.com")
                                 putExtra(Intent.EXTRA_SUBJECT, "Shafayet Keyboard - Bug Report / Feedback")
                                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             }
