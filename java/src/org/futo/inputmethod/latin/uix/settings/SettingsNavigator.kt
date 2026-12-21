@@ -20,6 +20,7 @@ import org.futo.inputmethod.latin.uix.settings.pages.HomeScreen
 import org.futo.inputmethod.latin.uix.settings.pages.LanguagesScreen
 import org.futo.inputmethod.latin.uix.settings.pages.PredictiveTextScreen
 import org.futo.inputmethod.latin.uix.settings.pages.ThemeScreen
+import org.futo.inputmethod.latin.uix.settings.pages.VoiceInputScreen
 import org.futo.inputmethod.latin.uix.settings.pages.addTypingNavigation
 import org.futo.inputmethod.latin.uix.urlDecode
 import org.futo.inputmethod.latin.uix.urlEncode
@@ -47,6 +48,7 @@ fun SettingsNavigator(
         composable("languages") { LanguagesScreen(navController) }
         composable("addLanguage") { org.futo.inputmethod.latin.uix.settings.pages.AddLanguageScreen(navController) }
         composable("predictiveText") { PredictiveTextScreen(navController) }
+        composable("voiceInput") { VoiceInputScreen(navController) }
         composable("advancedparams") { AdvancedParametersScreen(navController) }
         addTypingNavigation(navController)
 
