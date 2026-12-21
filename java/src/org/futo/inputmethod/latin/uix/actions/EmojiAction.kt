@@ -801,7 +801,6 @@ fun EmojiGrid(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     LettersKey {
-                        lastSelectedEmoji = null
                         onExit()
                     }
                     Row(
