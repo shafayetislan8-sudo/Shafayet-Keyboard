@@ -700,20 +700,38 @@ fun EmojiGrid(
     val jumpCategory: MutableState<CategoryItem?> = remember { mutableStateOf(null) }
 
 
-    var emojiList = listOf(CategoryItem("Recent")) + recentEmojis.map { EmojiItemItem(it) } +
-        listOf(CategoryItem("Favorites")) + favoriteEmojis.map { EmojiItemItem(it) } + categorizedEmojis
+    // Build the panel data only when its inputs change. This avoids rebuilding and
+    // re-filtering the complete emoji catalogue during unrelated keyboard recompositions.
+    val emojiList = remember(
+        recentEmojis, favoriteEmojis, categorizedEmojis, isSearching, searchFilter, selectedPanel
+    ) {
+        if (selectedPanel != "Emoji") {
+            emptyList<EmojiViewItem>()
+        } else {
+            val allEmojiItems: List<EmojiViewItem> =
+                listOf(CategoryItem("Recent")) +
+                recentEmojis.map { EmojiItemItem(it) } +
+                listOf(CategoryItem("Favorites")) +
+                favoriteEmojis.map { EmojiItemItem(it) } +
+                categorizedEmojis
 
-    if(isSearching) {
-        emojiList = emojiList.filterIsInstance<EmojiItemItem>().searchMultiple(searchFilter) { item ->
-            listOf(item.emoji.description) +
-                    item.emoji.aliases.map { it.replace("_", " ") } +
-                    item.emoji.tags +
-                    item.emoji.aliases.filter { it.contains("_") }.flatMap { it.split("_") }
-        }.take(30)
-
-        if(emojiList.isEmpty()) {
-            emojiList = emojiList + listOf(CategoryItem("No results found"))
+            if (isSearching) {
+                val results = allEmojiItems.filterIsInstance<EmojiItemItem>()
+                    .searchMultiple(searchFilter) { item ->
+                        listOf(item.emoji.description) +
+                            item.emoji.aliases.map { it.replace("_", " ") } +
+                            item.emoji.tags +
+                            item.emoji.aliases.filter { it.contains("_") }.flatMap { it.split("_") }
+                    }.take(30)
+                if (results.isEmpty()) listOf(CategoryItem("No results found")) else results
+            } else {
+                allEmojiItems
+            }
         }
+    }
+
+    val favoriteEmojiSet = remember(favoriteEmojis) {
+        favoriteEmojis.mapTo(hashSetOf()) { it.emoji }
     }
 
     Column {
@@ -768,7 +786,7 @@ fun EmojiGrid(
                     }
                 }
             },
-            isFavorite = { value -> favoriteEmojis.any { it.emoji == value } }
+            isFavorite = { value -> value in favoriteEmojiSet }
         )
         } else {
             Box(
