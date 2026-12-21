@@ -238,7 +238,8 @@ val THEME_KEY = SettingsKey(
 
 val USE_SYSTEM_VOICE_INPUT = SettingsKey(
     key = booleanPreferencesKey("useSystemVoiceInput"),
-    default = true
+    // Prefer the keyboard's built-in offline voice input by default.
+    default = false
 )
 
 val USE_TRANSFORMER_FINETUNING = SettingsKey(
