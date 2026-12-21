@@ -57,8 +57,21 @@ const val JOB_ID: Int = 15782788
 fun scheduleUpdateCheckingJob(context: Context) {
     val jobScheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
     val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    // Remove every previously scheduled job targeting this updater service. Older
+    // builds may have registered a different job ID and can otherwise keep firing.
+    jobScheduler.allPendingJobs
+        .filter { it.service?.className == UpdateCheckingService::class.java.name }
+        .forEach { jobScheduler.cancel(it.id) }
+
+    // Clear notifications left by older update channels, not just the current ID.
     notificationManager.cancel(LEGACY_NOTIFICATION_ID)
     notificationManager.cancel(NOTIFICATION_ID)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        notificationManager.activeNotifications
+            .filter { it.notification.channelId?.contains("update", ignoreCase = true) == true }
+            .forEach { notificationManager.cancel(it.id) }
+    }
 
     val builder = JobInfo.Builder(
         JOB_ID,
