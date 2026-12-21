@@ -110,6 +110,7 @@ import org.futo.inputmethod.latin.uix.EmojiTracker.getFavoriteEmojis
 import org.futo.inputmethod.latin.uix.EmojiTracker.toggleFavoriteEmoji
 import org.futo.inputmethod.latin.uix.EmojiTracker.resetRecentEmojis
 import org.futo.inputmethod.latin.uix.EmojiTracker.useEmoji
+import org.futo.inputmethod.latin.uix.EmojiTracker.unuseEmoji
 import org.futo.inputmethod.latin.uix.PersistentActionState
 import org.futo.inputmethod.latin.uix.actions.emoji.EmojiItem
 import org.futo.inputmethod.latin.uix.actions.emoji.EmojiView
@@ -651,6 +652,21 @@ fun EmojiGrid(
     var favoriteEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
     val scope = rememberCoroutineScope()
     var selectedPanel by rememberSaveable { mutableStateOf("Emoji") }
+    var lastSelectedEmoji by remember { mutableStateOf<String?>(null) }
+
+    // If the user immediately presses Backspace after inserting an emoji, remove
+    // that emoji from Recent as well as from persistent history.
+    val handleEmojiBackspace: (Boolean) -> Unit = { isRepeated ->
+        onBackspace(isRepeated)
+        if (!isRepeated) {
+            val deletedEmoji = lastSelectedEmoji
+            if (deletedEmoji != null) {
+                lastSelectedEmoji = null
+                recentEmojis = recentEmojis.filterNot { it.emoji == deletedEmoji }
+                scope.launch { context.unuseEmoji(deletedEmoji) }
+            }
+        }
+    }
 
     // Load persisted recents without blocking the UI thread. Keep this state live so
     // selecting an emoji immediately updates the Recent section, just like a keyboard.
@@ -706,7 +722,7 @@ fun EmojiGrid(
             EmojiNavigation(
                 showKeys = false,
                 onExit = onExit,
-                onBackspace = onBackspace,
+                onBackspace = handleEmojiBackspace,
                 categories = listOf(
                     CategoryItem("Recent"), CategoryItem("Favorites")
                 ) + categorizedEmojis.filterIsInstance<CategoryItem>(),
@@ -735,6 +751,7 @@ fun EmojiGrid(
                 },
             emojis = emojiList,
             onClick = { selected ->
+                lastSelectedEmoji = selected.emoji
                 recentEmojis = (listOf(selected) + recentEmojis.filterNot {
                     it.emoji == selected.emoji
                 }).take(48)
@@ -778,7 +795,10 @@ fun EmojiGrid(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LettersKey(onExit)
+                    LettersKey {
+                        lastSelectedEmoji = null
+                        onExit()
+                    }
                     Row(
                         modifier = Modifier.weight(1.0f),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
@@ -802,7 +822,7 @@ fun EmojiGrid(
                             )
                         }
                     }
-                    BackspaceKey(onBackspace)
+                    BackspaceKey(handleEmojiBackspace)
                 }
             }
         }
