@@ -103,7 +103,13 @@ object UpdateChecker {
             val version = extractVersion(tag).ifBlank { extractVersion(title) }
             if (version.isBlank()) return null
 
+            val versionCode = Regex("""(?im)^Version-Code:\\s*(\\d+)\\s*$""")
+                .find(release.optString("body", ""))
+                ?.groupValues?.getOrNull(1)?.toIntOrNull()
+                ?: return null
+
             AppUpdate(
+                versionCode = versionCode,
                 versionName = version,
                 releaseTitle = title.ifBlank { "Shafayet Keyboard $version" },
                 releaseNotes = cleanReleaseNotes(
