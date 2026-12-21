@@ -333,15 +333,25 @@ public class KeyboardView extends View {
         final boolean drawAllKeys = mInvalidateAllKeys || mInvalidatedKeys.isEmpty();
         final boolean isHardwareAccelerated = canvas.isHardwareAccelerated();
         // TODO: Confirm if it's really required to draw all keys when hardware acceleration is on.
-        if (drawAllKeys || isHardwareAccelerated) {
+        if (drawAllKeys) {
             if (!isHardwareAccelerated && background != null) {
                 // Need to draw keyboard background on {@link #mOffscreenBuffer}.
                 canvas.drawColor(Color.BLACK, PorterDuff.Mode.CLEAR);
                 background.draw(canvas);
             }
-            // Draw all keys.
             for (final Key key : keyboard.getSortedKeys()) {
                 onDrawKey(key, canvas, paint);
+            }
+        } else if (isHardwareAccelerated) {
+            // Hardware-accelerated Views already provide a dirty clip for invalidate(x, y, ...).
+            // Skip keys outside that clip so a single key press does not redraw the whole keyboard.
+            canvas.getClipBounds(mClipRect);
+            for (final Key key : keyboard.getSortedKeys()) {
+                final int x = key.getX() + getPaddingLeft();
+                final int y = key.getY() + getPaddingTop();
+                if (mClipRect.intersects(x, y, x + key.getWidth(), y + key.getHeight())) {
+                    onDrawKey(key, canvas, paint);
+                }
             }
         } else {
             for (final Key key : mInvalidatedKeys) {
