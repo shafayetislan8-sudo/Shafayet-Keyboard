@@ -47,6 +47,7 @@ import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.InfoDialog
 import org.futo.inputmethod.updates.InstallReceiver
 import org.futo.inputmethod.updates.LAST_UPDATE_CHECK_RESULT
+import org.futo.inputmethod.updates.LAST_UPDATE_CHECK_FAILED
 import org.futo.inputmethod.updates.UpdateResult
 import org.futo.inputmethod.updates.checkForUpdateAndSaveToPreferences
 import org.futo.inputmethod.updates.openURI
@@ -193,6 +194,7 @@ fun UpdateDialog(navController: NavHostController) {
     val scope = LocalLifecycleOwner.current
     val context = LocalContext.current
     val (updateInfo, _) = useDataStore(key = LAST_UPDATE_CHECK_RESULT, default = "")
+    val (lastCheckFailed, _) = useDataStore(key = LAST_UPDATE_CHECK_FAILED, default = false)
 
     LaunchedEffect(Unit) {
         checkForUpdateAndSaveToPreferences(context)
@@ -208,8 +210,13 @@ fun UpdateDialog(navController: NavHostController) {
     val showSpinner = remember { mutableStateOf(true) }
     val statusText = UpdateStatus.downloadText
 
-    if(lastUpdateResult == null || !lastUpdateResult.isNewer()) {
-        InfoDialog(title = "Up-to-date", body = "As of the last update check, the app is up to date.")
+    if (lastUpdateResult == null) {
+        InfoDialog(
+            title = if (lastCheckFailed) "Update check failed" else "Checking for updates",
+            body = if (lastCheckFailed) "Could not connect to the Shafayet Keyboard GitHub Releases. Please check your internet connection and try again." else "No update information is available yet."
+        )
+    } else if (!lastUpdateResult.isNewer()) {
+        InfoDialog(title = "Up-to-date", body = "You are using the latest published Shafayet Keyboard version.")
     } else {
         AlertDialog(
             icon = {
