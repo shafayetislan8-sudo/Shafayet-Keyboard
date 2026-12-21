@@ -51,8 +51,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 34
-        versionName "1.0.8"
-        versionCode 10939
+        versionName (System.getenv("APP_VERSION_NAME") ?: "1.0.8")
+        versionCode (System.getenv("APP_VERSION_CODE") ?: "10939").toInteger()
 
         applicationId 'com.shafayet.keyboard'
         testApplicationId 'org.futo.inputmethod.latin.tests'
