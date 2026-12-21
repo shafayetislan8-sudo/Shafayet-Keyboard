@@ -110,7 +110,6 @@ import org.futo.inputmethod.latin.uix.EmojiTracker.getFavoriteEmojis
 import org.futo.inputmethod.latin.uix.EmojiTracker.toggleFavoriteEmoji
 import org.futo.inputmethod.latin.uix.EmojiTracker.resetRecentEmojis
 import org.futo.inputmethod.latin.uix.EmojiTracker.useEmoji
-import org.futo.inputmethod.latin.uix.EmojiTracker.unuseEmoji
 import org.futo.inputmethod.latin.uix.PersistentActionState
 import org.futo.inputmethod.latin.uix.actions.emoji.EmojiItem
 import org.futo.inputmethod.latin.uix.actions.emoji.EmojiView
@@ -652,21 +651,10 @@ fun EmojiGrid(
     var favoriteEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
     val scope = rememberCoroutineScope()
     var selectedPanel by rememberSaveable { mutableStateOf("Emoji") }
-    var lastSelectedEmoji by remember { mutableStateOf<String?>(null) }
 
-    // If the user immediately presses Backspace after inserting an emoji, remove
-    // that emoji from Recent as well as from persistent history.
-    val handleEmojiBackspace: (Boolean) -> Unit = { isRepeated ->
-        onBackspace(isRepeated)
-        if (!isRepeated) {
-            val deletedEmoji = lastSelectedEmoji
-            if (deletedEmoji != null) {
-                lastSelectedEmoji = null
-                recentEmojis = recentEmojis.filterNot { it.emoji == deletedEmoji }
-                scope.launch { context.unuseEmoji(deletedEmoji) }
-            }
-        }
-    }
+    // Backspace edits the text field only. Recent is usage history and must not
+    // be rolled back when an inserted emoji is subsequently deleted.
+    val handleEmojiBackspace: (Boolean) -> Unit = onBackspace
 
     // Load persisted recents without blocking the UI thread. Keep this state live so
     // selecting an emoji immediately updates the Recent section, just like a keyboard.
@@ -769,7 +757,6 @@ fun EmojiGrid(
                 },
             emojis = emojiList,
             onClick = { selected ->
-                lastSelectedEmoji = selected.emoji
                 recentEmojis = (listOf(selected) + recentEmojis.filterNot {
                     it.emoji == selected.emoji
                 }).take(48)
