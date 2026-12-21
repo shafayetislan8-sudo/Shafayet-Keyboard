@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
 import org.futo.inputmethod.latin.R
 
 const val CHANNEL_ID = "UPDATES"
-const val NOTIFICATION_ID = 1
+const val LEGACY_NOTIFICATION_ID = 1
+const val NOTIFICATION_ID = 2
 
 class UpdateCheckingService : JobService() {
     private var job: Job? = null
