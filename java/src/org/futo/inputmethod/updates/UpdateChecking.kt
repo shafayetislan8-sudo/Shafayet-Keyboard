@@ -42,6 +42,8 @@ suspend fun checkForUpdateAndSaveToPreferences(context: Context): Boolean {
     }
 
     context.dataStore.edit {
+        // Remove any stale result cached by a previous build or upstream updater.
+        it[LAST_UPDATE_CHECK_RESULT] = ""
         it[LAST_UPDATE_CHECK_FAILED] = true
     }
     return false
