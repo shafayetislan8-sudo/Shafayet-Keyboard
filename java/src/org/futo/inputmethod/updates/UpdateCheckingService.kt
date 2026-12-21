@@ -39,7 +39,7 @@ class UpdateCheckingService : JobService() {
                         val channel = NotificationChannel(
                             CHANNEL_ID,
                             "Update Notifications",
-                            NotificationManager.IMPORTANCE_MIN
+                            NotificationManager.IMPORTANCE_DEFAULT
                         )
 
                         manager.createNotificationChannel(channel)
