@@ -99,9 +99,15 @@ suspend fun retrieveSavedLastUpdateCheckResult(context: Context): UpdateResult? 
 
 const val JOB_ID: Int = 15782788
 fun scheduleUpdateCheckingJob(context: Context) {
-    if(!BuildConfig.UPDATE_CHECKING) return
-
     val jobScheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+
+    // Also cancel any persisted job left by an older installation that had
+    // update checking enabled. Otherwise it can keep notifying after upgrades.
+    if (!BuildConfig.UPDATE_CHECKING) {
+        jobScheduler.cancel(JOB_ID)
+        Log.i("UpdateChecking", "Update checking is disabled; canceled any legacy scheduled job")
+        return
+    }
 
     if(jobScheduler.getPendingJob(JOB_ID) != null) {
         Log.i("UpdateChecking", "Job already scheduled, no need to do anything")
