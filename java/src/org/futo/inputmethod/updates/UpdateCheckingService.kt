@@ -17,7 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.futo.inputmethod.latin.R
 
-const val CHANNEL_ID = "UPDATES"
+const val CHANNEL_ID = "SHAFAYET_KEYBOARD_UPDATES"
 const val LEGACY_NOTIFICATION_ID = 1
 const val NOTIFICATION_ID = 2
 
