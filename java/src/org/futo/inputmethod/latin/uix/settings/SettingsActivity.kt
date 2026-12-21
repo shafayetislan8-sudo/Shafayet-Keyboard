@@ -48,7 +48,6 @@ import org.futo.inputmethod.latin.uix.theme.ThemeOptions
 import org.futo.inputmethod.latin.uix.theme.UixThemeAuto
 import org.futo.inputmethod.latin.uix.theme.presets.VoiceInputTheme
 import org.futo.inputmethod.latin.xlm.ModelPaths
-import org.futo.inputmethod.updates.checkForUpdateAndSaveToPreferences
 import java.io.File
 import kotlin.math.sqrt
 
@@ -194,11 +193,6 @@ class SettingsActivity : ComponentActivity(), DynamicThemeProviderOwner {
             }
         }
 
-        lifecycleScope.launch {
-            try {
-                org.futo.inputmethod.updates.UpdateChecker.checkForUpdate()
-            } catch (ignored: Exception) {}
-        }
 
         lifecycleScope.launch {
             getSettingFlow(THEME_KEY).collect {
