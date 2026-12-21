@@ -67,7 +67,7 @@ fun scheduleUpdateCheckingJob(context: Context) {
     // Clear notifications left by older update channels, not just the current ID.
     notificationManager.cancel(LEGACY_NOTIFICATION_ID)
     notificationManager.cancel(NOTIFICATION_ID)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         notificationManager.activeNotifications
             .filter { it.notification.channelId?.contains("update", ignoreCase = true) == true }
             .forEach { notificationManager.cancel(it.id) }
