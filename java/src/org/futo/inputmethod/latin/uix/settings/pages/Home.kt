@@ -480,8 +480,8 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
                                 onFailure = {
                                     Toast.makeText(
                                         context,
-                                        "Shafayet Keyboard is up to date (v${BuildConfig.VERSION_NAME})",
-                                        Toast.LENGTH_SHORT
+                                        "Could not check Shafayet Keyboard releases. Please try again later.",
+                                        Toast.LENGTH_LONG
                                     ).show()
                                 }
                             )
