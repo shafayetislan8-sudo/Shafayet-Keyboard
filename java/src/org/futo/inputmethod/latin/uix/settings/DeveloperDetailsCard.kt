@@ -100,6 +100,24 @@ fun XBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
 }
 
 @Composable
+fun InstagramBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.10f, h * 0.10f),
+            size = Size(w * 0.80f, h * 0.80f),
+            cornerRadius = CornerRadius(w * 0.22f, h * 0.22f),
+            style = stroke
+        )
+        drawCircle(color = tint, radius = w * 0.19f, center = Offset(w * 0.50f, h * 0.52f), style = stroke)
+        drawCircle(color = tint, radius = w * 0.055f, center = Offset(w * 0.73f, h * 0.28f))
+    }
+}
+
+@Composable
 fun EmailBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -209,12 +227,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.instagram),
-                        contentDescription = "Instagram",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    InstagramBrandIcon(modifier = Modifier.size(16.dp), tint = Color.White)
                 }
 
                 // Email (Bug Report & Feedback)
