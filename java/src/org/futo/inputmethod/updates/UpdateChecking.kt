@@ -1,5 +1,6 @@
 package org.futo.inputmethod.updates
 
+import android.app.NotificationManager
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
@@ -105,7 +106,11 @@ fun scheduleUpdateCheckingJob(context: Context) {
     // update checking enabled. Otherwise it can keep notifying after upgrades.
     if (!BuildConfig.UPDATE_CHECKING) {
         jobScheduler.cancel(JOB_ID)
-        Log.i("UpdateChecking", "Update checking is disabled; canceled any legacy scheduled job")
+        // Remove a notification that may have been posted by a legacy updater
+        // before this build switched to the Shafayet Keyboard release source.
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.cancel(NOTIFICATION_ID)
+        Log.i("UpdateChecking", "Update checking is disabled; canceled legacy job and notification")
         return
     }
 
