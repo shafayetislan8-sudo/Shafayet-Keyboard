@@ -55,9 +55,9 @@ jobs:
       - name: Verify and name APK
         shell: bash
         run: |
-          APK_COUNT=$(find app/build/outputs/apk/stable/debug build/outputs/apk/stable/debug -maxdepth 1 -type f -name '*.apk' 2>/dev/null | wc -l)
+          APK_COUNT=$(find build/outputs/apk/stable/debug -maxdepth 1 -type f -name '*.apk' | wc -l)
           test "$APK_COUNT" -eq 1
-          APK_PATH=$(find app/build/outputs/apk/stable/debug build/outputs/apk/stable/debug -maxdepth 1 -type f -name '*.apk' 2>/dev/null | head -n 1)
+          APK_PATH=$(find build/outputs/apk/stable/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)
           cp "$APK_PATH" Shafayet-Keyboard-universal.apk
           test -s Shafayet-Keyboard-universal.apk
 
