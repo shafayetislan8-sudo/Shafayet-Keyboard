@@ -123,12 +123,12 @@ object UpdateChecker {
     }
 
     fun cleanReleaseNotes(raw: String): String =
-        raw.replace(Regex("""^#+\\s*""", RegexOption.MULTILINE), "")
+        raw.replace(Regex("""^#+\s*""", RegexOption.MULTILINE), "")
             .replace("**", "")
             .replace("__", "")
             .trim()
 
-    private val VERSION_REGEX = Regex("""(\\d+(?:\\.\\d+)+)""")
+    private val VERSION_REGEX = Regex("""(\d+(?:\.\d+)+)""")
 
     fun extractVersion(raw: String): String =
         VERSION_REGEX.find(raw)?.value ?: raw.filter { it.isDigit() || it == '.' }.trim('.')
