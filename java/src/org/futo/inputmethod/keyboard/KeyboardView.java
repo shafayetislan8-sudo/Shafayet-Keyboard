@@ -332,10 +332,9 @@ public class KeyboardView extends View {
         // Calculate clip region and set.
         final boolean drawAllKeys = mInvalidateAllKeys || mInvalidatedKeys.isEmpty();
         final boolean isHardwareAccelerated = canvas.isHardwareAccelerated();
-        // Redraw only invalidated keys when the view supplies a dirty region.
-        // Forcing a full keyboard redraw on every hardware-accelerated key press
-        // causes unnecessary work and visible frame drops during key animations.
-        if (drawAllKeys) {
+        // Hardware-accelerated canvases must redraw all keys to avoid stale or
+        // cleared regions when the platform supplies a partial dirty region.
+        if (drawAllKeys || isHardwareAccelerated) {
             if (!isHardwareAccelerated && background != null) {
                 // Need to draw keyboard background on {@link #mOffscreenBuffer}.
                 canvas.drawColor(Color.BLACK, PorterDuff.Mode.CLEAR);
