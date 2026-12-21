@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,16 +40,16 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.InfoDialog
-import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.updates.InstallReceiver
 import org.futo.inputmethod.updates.LAST_UPDATE_CHECK_RESULT
+import org.futo.inputmethod.updates.LAST_UPDATE_CHECK_FAILED
 import org.futo.inputmethod.updates.UpdateResult
+import org.futo.inputmethod.updates.checkForUpdateAndSaveToPreferences
 import org.futo.inputmethod.updates.openURI
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -192,22 +193,30 @@ private suspend fun downloadAndInstall(scope: CoroutineScope, context: Context, 
 fun UpdateDialog(navController: NavHostController) {
     val scope = LocalLifecycleOwner.current
     val context = LocalContext.current
-    val updateInfo = remember { runBlocking {
-        context.getSetting(LAST_UPDATE_CHECK_RESULT, "")
-    } }
+    val (updateInfo, _) = useDataStore(key = LAST_UPDATE_CHECK_RESULT, default = "")
+    val (lastCheckFailed, _) = useDataStore(key = LAST_UPDATE_CHECK_FAILED, default = false)
+
+    LaunchedEffect(Unit) {
+        checkForUpdateAndSaveToPreferences(context)
+    }
 
     val lastUpdateResult = if(!LocalInspectionMode.current){
-        remember { UpdateResult.fromString(updateInfo) }
+        remember(updateInfo) { UpdateResult.fromString(updateInfo) }
     } else {
-        UpdateResult(123, "abc", "1.2.3")
+        UpdateResult(123, "https://example.invalid/update.apk", "1.2.3")
     }
 
     val isDownloading = UpdateStatus.isDownloading
     val showSpinner = remember { mutableStateOf(true) }
     val statusText = UpdateStatus.downloadText
 
-    if(lastUpdateResult == null || !lastUpdateResult.isNewer()) {
-        InfoDialog(title = "Up-to-date", body = "As of the last update check, the app is up to date.")
+    if (lastUpdateResult == null) {
+        InfoDialog(
+            title = if (lastCheckFailed) "Update check failed" else "Checking for updates",
+            body = if (lastCheckFailed) "Could not connect to the Shafayet Keyboard GitHub Releases. Please check your internet connection and try again." else "No update information is available yet."
+        )
+    } else if (!lastUpdateResult.isNewer()) {
+        InfoDialog(title = "Up-to-date", body = "You are using the latest published Shafayet Keyboard version.")
     } else {
         AlertDialog(
             icon = {

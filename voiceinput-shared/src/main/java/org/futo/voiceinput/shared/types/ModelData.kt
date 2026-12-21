@@ -46,16 +46,35 @@ internal class ModelBuiltInAsset(
     override val name: Int,
     val ggmlFile: String
 ) : ModelLoader {
+    // Some release builds do not contain the optional Whisper asset. Treat it as a
+    // downloadable model instead of claiming it exists and crashing during preload.
+    private fun isAssetAvailable(context: Context): Boolean {
+        return try {
+            context.assets.openFd(ggmlFile).use { true }
+        } catch (_: IOException) {
+            false
+        }
+    }
+
+    private fun downloadedModel(context: Context): File {
+        return File(context.filesDir, ggmlFile)
+    }
+
     override fun exists(context: Context): Boolean {
-        return true
+        return isAssetAvailable(context) ||
+            downloadedModel(context).let { it.isFile && it.length() > 0L }
     }
 
     override fun getRequiredDownloadList(context: Context): List<String> {
-        return listOf()
+        return if (exists(context)) emptyList() else listOf(ggmlFile)
     }
 
     override fun loadGGML(context: Context): WhisperGGML {
-        val file = loadMappedFile(context, ggmlFile)
+        val file = if (isAssetAvailable(context)) {
+            loadMappedFile(context, ggmlFile)
+        } else {
+            tryOpenDownloadedModel(downloadedModel(context))
+        }
         return WhisperGGML(file)
     }
 }

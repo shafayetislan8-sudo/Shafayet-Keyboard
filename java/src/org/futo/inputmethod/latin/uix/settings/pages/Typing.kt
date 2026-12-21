@@ -513,6 +513,20 @@ fun TypingScreen(navController: NavHostController = rememberNavController()) {
             icon = { Text("123", style = TextBodyRegularMlStyle, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)) }
         )
 
+        SettingRadio(
+            title = "One-Handed Mode",
+            options = listOf(
+                Settings.ONE_HANDED_MODE_OFF,
+                Settings.ONE_HANDED_MODE_LEFT,
+                Settings.ONE_HANDED_MODE_RIGHT
+            ),
+            optionNames = listOf("Off", "Left", "Right"),
+            setting = useSharedPrefsInt(
+                key = Settings.PREF_ONE_HANDED_MODE,
+                default = Settings.ONE_HANDED_MODE_OFF
+            )
+        )
+
         SettingToggleSharedPrefs(
             title = "Pin Name on Spacebar",
             subtitle = "Keep active keyboard name visible on spacebar. When off, it shows briefly then fades out.",

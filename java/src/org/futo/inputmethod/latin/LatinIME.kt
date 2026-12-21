@@ -68,7 +68,6 @@ import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.BasicThemeProvider
 import org.futo.inputmethod.latin.uix.DynamicThemeProvider
 import org.futo.inputmethod.latin.uix.DynamicThemeProviderOwner
-import org.futo.inputmethod.latin.uix.EmojiTracker.unuseEmoji
 import org.futo.inputmethod.latin.uix.EmojiTracker.useEmoji
 import org.futo.inputmethod.latin.uix.KeyboardBottomOffsetSetting
 import org.futo.inputmethod.latin.uix.SUGGESTION_BLACKLIST
@@ -946,13 +945,9 @@ class LatinIME : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
         }
     }
 
-    fun onEmojiDeleted(emoji: String) {
-        lifecycleScope.launch {
-            withContext(Dispatchers.Default) {
-                unuseEmoji(emoji)
-            }
-        }
-    }
+    // Intentionally keep emoji usage history when an emoji is deleted from
+    // the editor. Recent represents usage, not the current text contents.
+    fun onEmojiDeleted(emoji: String) = Unit
 
     private var overrideInputConnection: InputConnection? = null
     private var overrideEditorInfo: EditorInfo? = null

@@ -50,6 +50,39 @@ val OrbitTheme = ThemeOption(
     orbitColorScheme
 }
 
+
+// Matching light companion for the Orbit palette. This changes the settings/UI
+// surfaces only; the existing keyboard key rendering remains untouched.
+private val orbitLightColorScheme = androidx.compose.material3.lightColorScheme(
+    primary = OrbitMatteRed,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFF4DAD5),
+    onPrimaryContainer = Color(0xFF35100D),
+    secondary = OrbitMatteBlue,
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDCE7F4),
+    onSecondaryContainer = Color(0xFF10243C),
+    tertiary = Color(0xFF9A7419),
+    onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFF5F2EA),
+    onBackground = Color(0xFF202124),
+    surface = Color(0xFFFFFDF8),
+    onSurface = Color(0xFF202124),
+    surfaceVariant = Color(0xFFE9E4DA),
+    onSurfaceVariant = Color(0xFF45413A),
+    outline = Color(0xFF8A8174),
+    outlineVariant = Color(0xFFD5CEC2)
+)
+
+val OrbitLightTheme = ThemeOption(
+    dynamic = false,
+    key = "OrbitLightTheme",
+    name = R.string.theme_orbit_light,
+    available = { true }
+) {
+    orbitLightColorScheme
+}
+
 @Composable
 fun OrbitPreviewKeyboard() {
     val yellow = OrbitMatteYellow

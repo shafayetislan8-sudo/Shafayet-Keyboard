@@ -31,7 +31,12 @@ data class UpdateResult(
             }
 
             try {
-                return Json.decodeFromString<UpdateResult>(value)
+                val result = Json.decodeFromString<UpdateResult>(value)
+                // Never trust a cached update URL from an older/upstream repository.
+                // Only APK assets from this app's own GitHub Releases are accepted.
+                val trustedPrefix =
+                    "https://github.com/shafayetislan8-sudo/Shafayet-Keyboard/releases/download/"
+                return result.takeIf { it.apkUrl.startsWith(trustedPrefix, ignoreCase = true) }
             } catch(e: SerializationException) {
                 Log.e("UpdateResult", "Failed to deserialize UpdateResult value $value")
                 e.printStackTrace()

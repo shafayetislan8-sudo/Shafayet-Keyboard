@@ -18,6 +18,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,11 +47,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -103,6 +106,8 @@ import org.futo.inputmethod.latin.uix.ActionWindow
 import org.futo.inputmethod.latin.uix.AutoFitText
 import org.futo.inputmethod.latin.uix.DialogRequestItem
 import org.futo.inputmethod.latin.uix.EmojiTracker.getRecentEmojis
+import org.futo.inputmethod.latin.uix.EmojiTracker.getFavoriteEmojis
+import org.futo.inputmethod.latin.uix.EmojiTracker.toggleFavoriteEmoji
 import org.futo.inputmethod.latin.uix.EmojiTracker.resetRecentEmojis
 import org.futo.inputmethod.latin.uix.EmojiTracker.useEmoji
 import org.futo.inputmethod.latin.uix.PersistentActionState
@@ -220,12 +225,10 @@ class EmojiGridAdapter(
                 onClick(emoji)
             }
 
-            emojiView.isLongClickable = emoji.skinTones
-            if (emoji.skinTones) {
-                emojiView.setOnLongClickListener {
-                    onSelectSkinTone(PopupInfo(emoji, it.x.roundToInt() + it.width / 2, it.y.roundToInt() + it.height / 2))
-                    emojiView.isLongClickable
-                }
+            emojiView.isLongClickable = true
+            emojiView.setOnLongClickListener {
+                onSelectSkinTone(PopupInfo(emoji, it.x.roundToInt() + it.width / 2, it.y.roundToInt() + it.height / 2))
+                true
             }
         }
     }
@@ -303,7 +306,9 @@ fun Emojis(
     modifier: Modifier = Modifier,
     emojiMap: Map<String, EmojiItem>,
     currentCategory: MutableState<CategoryItem>,
-    jumpCategory: MutableState<CategoryItem?>
+    jumpCategory: MutableState<CategoryItem?>,
+    onToggleFavorite: (EmojiItem) -> Unit,
+    isFavorite: (String) -> Boolean
 ) {
     val emojiWidth = with(LocalDensity.current) {
         remember {
@@ -328,8 +333,16 @@ fun Emojis(
         )
     }
 
+    // Precompute category boundaries once per data change instead of scanning the
+    // complete emoji list on every RecyclerView scroll callback.
+    val categoryPositions = remember(emojis) {
+        emojis.indices.filter { emojis[it] is CategoryItem }
+    }
+
     LaunchedEffect(emojis) {
-        emojiAdapter.submitList(emojis)
+        if (emojiAdapter.currentList !== emojis && emojiAdapter.currentList != emojis) {
+            emojiAdapter.submitList(emojis)
+        }
     }
 
     var viewWidth by remember { mutableIntStateOf(0) }
@@ -340,6 +353,11 @@ fun Emojis(
         AndroidView(
             factory = { context ->
                 RecyclerView(context).apply {
+                    setHasFixedSize(true)
+                    itemAnimator = null
+                    isNestedScrollingEnabled = false
+                    setItemViewCacheSize(24)
+                    overScrollMode = View.OVER_SCROLL_NEVER
                     layoutManager = GridLayoutManager(context, 8).apply {
                         spanSizeLookup = object : SpanSizeLookup() {
                             override fun getSpanSize(position: Int): Int {
@@ -360,17 +378,20 @@ fun Emojis(
                             val firstVisiblePosition = layoutManager.findFirstVisibleItemPosition()
                             val lastVisiblePosition = layoutManager.findLastCompletelyVisibleItemPosition()
 
-                            val finalCategoryIndex = emojis.indexOfLast { it is CategoryItem }
-                            if(finalCategoryIndex == -1) return
+                            if (categoryPositions.isEmpty()) return
 
-                            if(finalCategoryIndex < lastVisiblePosition) {
-                                currentCategory.value = emojis[finalCategoryIndex] as CategoryItem
+                            val categoryIndex = if (categoryPositions.last() < lastVisiblePosition) {
+                                categoryPositions.last()
                             } else {
-                                val itm = emojis.subList(0, firstVisiblePosition + 1)
-                                    .lastOrNull { it is CategoryItem }
+                                val insertionPoint = categoryPositions.binarySearch(firstVisiblePosition)
+                                val target = if (insertionPoint >= 0) insertionPoint else (-insertionPoint - 2)
+                                if (target >= 0) categoryPositions[target] else -1
+                            }
 
-                                if (itm != null) {
-                                    currentCategory.value = itm as CategoryItem
+                            if (categoryIndex >= 0) {
+                                val category = emojis[categoryIndex] as CategoryItem
+                                if (currentCategory.value != category) {
+                                    currentCategory.value = category
                                 }
                             }
                         }
@@ -446,7 +467,13 @@ fun Emojis(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row {
-                            generateSkinToneVariants(popupInfo.emoji.emoji, emojiMap).map { emoji ->
+                            IconButton(onClick = {
+                                onToggleFavorite(popupInfo.emoji)
+                                popupIsActive = false
+                            }, modifier = Modifier.width(42.dp).height(42.dp)) {
+                                Box(contentAlignment = Alignment.Center) { Text(if (isFavorite(popupInfo.emoji.emoji)) "★" else "☆") }
+                            }
+                            if (popupInfo.emoji.skinTones) generateSkinToneVariants(popupInfo.emoji.emoji, emojiMap).map { emoji ->
                                 IconButton(
                                     onClick = {
                                         onClick(
@@ -636,9 +663,23 @@ fun EmojiGrid(
     searchFilter: String
 ) {
     val context = LocalContext.current
-    val recentEmojis = remember {
-        runBlocking { context.getRecentEmojis() }.map {
+    var recentEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
+    var favoriteEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
+    val scope = rememberCoroutineScope()
+    var selectedPanel by rememberSaveable { mutableStateOf("Emoji") }
+
+    // Backspace edits the text field only. Recent is usage history and must not
+    // be rolled back when an inserted emoji is subsequently deleted.
+    val handleEmojiBackspace: (Boolean) -> Unit = onBackspace
+
+    // Load persisted recents without blocking the UI thread. Keep this state live so
+    // selecting an emoji immediately updates the Recent section, just like a keyboard.
+    LaunchedEffect(context) {
+        recentEmojis = context.getRecentEmojis().map {
             EmojiItem(it, description = "", category = "", skinTones = false, tags = listOf(), aliases = listOf())
+        }
+        favoriteEmojis = context.getFavoriteEmojis().map {
+            EmojiItem(it, description = "", category = "Favorites", skinTones = false, tags = listOf(), aliases = listOf())
         }
     }
 
@@ -663,22 +704,58 @@ fun EmojiGrid(
     val jumpCategory: MutableState<CategoryItem?> = remember { mutableStateOf(null) }
 
 
-    var emojiList = listOf(CategoryItem("Recent")) + recentEmojis.map { EmojiItemItem(it) } + categorizedEmojis
+    // Build the panel data only when its inputs change. This avoids rebuilding and
+    // re-filtering the complete emoji catalogue during unrelated keyboard recompositions.
+    val emojiList = remember(
+        recentEmojis, favoriteEmojis, categorizedEmojis, isSearching, searchFilter, selectedPanel
+    ) {
+        if (selectedPanel != "Emoji") {
+            emptyList<EmojiViewItem>()
+        } else {
+            val allEmojiItems: List<EmojiViewItem> =
+                listOf(CategoryItem("Recent")) +
+                recentEmojis.map { EmojiItemItem(it) } +
+                listOf(CategoryItem("Favorites")) +
+                favoriteEmojis.map { EmojiItemItem(it) } +
+                categorizedEmojis
 
-    if(isSearching) {
-        emojiList = emojiList.filterIsInstance<EmojiItemItem>().searchMultiple(searchFilter) { item ->
-            listOf(item.emoji.description) +
-                    item.emoji.aliases.map { it.replace("_", " ") } +
-                    item.emoji.tags +
-                    item.emoji.aliases.filter { it.contains("_") }.flatMap { it.split("_") }
-        }.take(30)
-
-        if(emojiList.isEmpty()) {
-            emojiList = emojiList + listOf(CategoryItem("No results found"))
+            if (isSearching) {
+                val results = allEmojiItems.filterIsInstance<EmojiItemItem>()
+                    .searchMultiple(searchFilter) { item ->
+                        listOf(item.emoji.description) +
+                            item.emoji.aliases.map { it.replace("_", " ") } +
+                            item.emoji.tags +
+                            item.emoji.aliases.filter { it.contains("_") }.flatMap { it.split("_") }
+                    }.take(30)
+                if (results.isEmpty()) listOf(CategoryItem("No results found")) else results
+            } else {
+                allEmojiItems
+            }
         }
     }
 
+    val favoriteEmojiSet = remember(favoriteEmojis) {
+        favoriteEmojis.mapTo(hashSetOf()) { it.emoji }
+    }
+
     Column {
+        // Redmi-style category strip stays above the emoji grid.
+        if(!isSearching && selectedPanel == "Emoji") {
+            EmojiNavigation(
+                showKeys = false,
+                onExit = onExit,
+                onBackspace = handleEmojiBackspace,
+                categories = listOf(
+                    CategoryItem("Recent"), CategoryItem("Favorites")
+                ) + categorizedEmojis.filterIsInstance<CategoryItem>(),
+                activeCategoryItem = currentCategory.value,
+                goToCategory = {
+                    jumpCategory.value = it
+                }
+            )
+        }
+
+        if (selectedPanel == "Emoji") {
         Emojis(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
@@ -695,25 +772,81 @@ fun EmojiGrid(
                     keyBackground.draw(this.drawContext.canvas.nativeCanvas)
                 },
             emojis = emojiList,
-            onClick = onClick,
+            onClick = { selected ->
+                // Update the visible list immediately. The keyboard lifecycle callback
+                // persists the selection so closing this panel cannot cancel the write.
+                recentEmojis = (listOf(selected) + recentEmojis.filterNot {
+                    it.emoji == selected.emoji
+                }).take(48)
+                onClick(selected)
+            },
             emojiMap = emojiMap,
             currentCategory = currentCategory,
-            jumpCategory = jumpCategory
-        )
-
-        if(!isSearching) {
-            EmojiNavigation(
-                showKeys = !keyboardShown,
-                onExit = onExit,
-                onBackspace = onBackspace,
-                categories = listOf(
-                    CategoryItem("Recent")
-                ) + categorizedEmojis.filterIsInstance<CategoryItem>(),
-                activeCategoryItem = currentCategory.value,
-                goToCategory = {
-                    jumpCategory.value = it
+            jumpCategory = jumpCategory,
+            onToggleFavorite = { selected ->
+                scope.launch {
+                    context.toggleFavoriteEmoji(selected.emoji)
+                    favoriteEmojis = context.getFavoriteEmojis().map {
+                        EmojiItem(it, description = "", category = "Favorites", skinTones = false, tags = listOf(), aliases = listOf())
+                    }
                 }
-            )
+            },
+            isFavorite = { value -> value in favoriteEmojiSet }
+        )
+        } else {
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1.0f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    when (selectedPanel) {
+                        "Sticker" -> "No stickers downloaded"
+                        "GIF" -> "GIFs will appear here"
+                        else -> "Choose an image from your device"
+                    },
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
+                )
+            }
+        }
+
+        if (!isSearching) {
+            Surface(
+                color = MaterialTheme.colorScheme.background,
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LettersKey {
+                        onExit()
+                    }
+                    Row(
+                        modifier = Modifier.weight(1.0f),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf("Emoji", "Sticker", "GIF", "Image").forEach { panel ->
+                            Text(
+                                text = when (panel) {
+                                    "Emoji" -> "☺"
+                                    "Sticker" -> "▣"
+                                    "GIF" -> "GIF"
+                                    else -> "▧"
+                                },
+                                color = if (selectedPanel == panel) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                                fontSize = if (panel == "GIF") 12.sp else 20.sp,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { selectedPanel = panel }
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                    BackspaceKey(handleEmojiBackspace)
+                }
+            }
         }
     }
 }
@@ -835,11 +968,15 @@ val EmojiAction = Action(
                 val view = LocalView.current
                 state.emojis.value?.let { emojis ->
                     EmojiGrid(onClick = {
-                        manager.typeText(it.emoji)
+                        // Persist the Recent history before inserting text. Insertion can
+                        // close the action window, so the write must finish first.
                         manager.getLifecycleScope().launch {
-                            manager.getContext().useEmoji(it.emoji)
+                            withContext(Dispatchers.IO) {
+                                manager.getContext().useEmoji(it.emoji)
+                            }
+                            manager.typeText(it.emoji)
+                            manager.performHapticAndAudioFeedback(Constants.CODE_EMOJI, view)
                         }
-                        manager.performHapticAndAudioFeedback(Constants.CODE_EMOJI, view)
                     }, onExit = {
                         manager.closeActionWindow()
                         manager.performHapticAndAudioFeedback(Constants.CODE_SWITCH_ALPHA_SYMBOL, view)
@@ -900,10 +1037,10 @@ val EmojiAction = Action(
                             listOf(
                                 DialogRequestItem("Cancel") {},
                                 DialogRequestItem("Clear") {
-                                    runBlocking {
+                                    manager.getLifecycleScope().launch {
                                         manager.getContext().resetRecentEmojis()
+                                        manager.closeActionWindow()
                                     }
-                                    manager.closeActionWindow()
                                 },
                             ),
                             {}

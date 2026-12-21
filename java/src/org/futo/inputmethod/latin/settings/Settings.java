@@ -107,6 +107,10 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_ACTION_KEY_ID = "pref_action_key_strid";
 
     public static final String PREF_ENABLE_NUMBER_ROW = "pref_enable_number_row";
+    public static final String PREF_ONE_HANDED_MODE = "pref_one_handed_mode";
+    public static final int ONE_HANDED_MODE_OFF = 0;
+    public static final int ONE_HANDED_MODE_LEFT = 1;
+    public static final int ONE_HANDED_MODE_RIGHT = 2;
 
     private static final String PREF_LAST_USED_PERSONALIZATION_TOKEN =
             "pref_last_used_personalization_token";

@@ -76,26 +76,20 @@ fun FacebookBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) 
 }
 
 @Composable
-fun XBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
+fun InstagramBrandIcon(modifier: Modifier = Modifier, tint: Color = Color.White) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val path = Path().apply {
-            moveTo(w * 0.08f, h * 0.08f)
-            lineTo(w * 0.42f, h * 0.54f)
-            lineTo(w * 0.08f, h * 0.92f)
-            lineTo(w * 0.22f, h * 0.92f)
-            lineTo(w * 0.48f, h * 0.62f)
-            lineTo(w * 0.73f, h * 0.92f)
-            lineTo(w * 0.92f, h * 0.92f)
-            lineTo(w * 0.56f, h * 0.44f)
-            lineTo(w * 0.88f, h * 0.08f)
-            lineTo(w * 0.74f, h * 0.08f)
-            lineTo(w * 0.50f, h * 0.35f)
-            lineTo(w * 0.27f, h * 0.08f)
-            close()
-        }
-        drawPath(path, color = tint)
+        val stroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.10f, h * 0.10f),
+            size = Size(w * 0.80f, h * 0.80f),
+            cornerRadius = CornerRadius(w * 0.22f, h * 0.22f),
+            style = stroke
+        )
+        drawCircle(color = tint, radius = w * 0.19f, center = Offset(w * 0.50f, h * 0.52f), style = stroke)
+        drawCircle(color = tint, radius = w * 0.055f, center = Offset(w * 0.73f, h * 0.28f))
     }
 }
 
@@ -153,7 +147,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
 
                 Column {
                     Text(
-                        text = "Fahim Takrim",
+                        text = "Shafayet Islam",
                         fontFamily = Doto,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
@@ -184,7 +178,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .clickable {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://www.facebook.com/profile.php?id=61592810150809")
+                                Uri.parse("https://www.facebook.com/share/1QDX9W318n/")
                             ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                             context.startActivity(intent)
                         },
@@ -193,7 +187,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                     FacebookBrandIcon(modifier = Modifier.size(16.dp), tint = Color.White)
                 }
 
-                // X (Twitter)
+                // Instagram
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -203,37 +197,13 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .clickable {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://x.com/TakrimFahim")
+                                Uri.parse("https://www.instagram.com/itz_shafayetshafi?dmpr=MXh4ZXdndHowOWo5ZA==")
                             ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                             context.startActivity(intent)
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    XBrandIcon(modifier = Modifier.size(16.dp), tint = Color.White)
-                }
-
-                // GitHub
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(SurfaceVariant)
-                        .border(1.dp, CardBorder, CircleShape)
-                        .clickable {
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/fahitakrim")
-                            ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-                            context.startActivity(intent)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.code),
-                        contentDescription = "GitHub",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    InstagramBrandIcon(modifier = Modifier.size(16.dp), tint = Color.White)
                 }
 
                 // Email (Bug Report & Feedback)
@@ -245,7 +215,7 @@ fun DeveloperDetailsCard(modifier: Modifier = Modifier) {
                         .border(1.dp, CardBorder, CircleShape)
                         .clickable {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = Uri.parse("mailto:itz.takrim@gmail.com")
+                                data = Uri.parse("mailto:Shafayetislam28122006@gmail.com")
                                 putExtra(Intent.EXTRA_SUBJECT, "Shafayet Keyboard - Bug Report / Feedback")
                                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             }

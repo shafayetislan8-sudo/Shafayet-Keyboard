@@ -82,19 +82,9 @@ fun Context.openURI(uri: String, newTask: Boolean = false) {
     }
 }
 
-fun Context.openManualUpdateCheck() {
-    if(BuildConfig.IS_PLAYSTORE_BUILD) {
-        openURI("https://keyboard.futo.org/manual_update?version=${BuildConfig.VERSION_CODE}&build=playstore", newTask = true)
-    } else {
-        openURI("https://keyboard.futo.org/manual_update?version=${BuildConfig.VERSION_CODE}", newTask = true)
-    }
-}
-
 @Composable
 @Preview
 fun ConditionalUpdate(navController: NavHostController = rememberNavController()) {
-    if(!BuildConfig.UPDATE_CHECKING) return
-
     val (updateInfo, _) = useDataStore(key = LAST_UPDATE_CHECK_RESULT, default = "")
     val (lastFailed, _) = useDataStore(key = LAST_UPDATE_CHECK_FAILED, default = false)
 
@@ -116,11 +106,12 @@ fun ConditionalUpdate(navController: NavHostController = rememberNavController()
         ) {
             Icon(Icons.Default.ArrowForward, contentDescription = "Go")
         }
-    } else if(lastFailed) {
+    } else {
         SettingItem(
-            title = "Check for updates manually",
+            title = "Check Shafayet Keyboard updates",
+            subtitle = if (lastFailed) "Last check failed. Tap to try again." else "Check for updates from your GitHub repository.",
             onClick = {
-                context.openManualUpdateCheck()
+                navController.navigate("update")
             }
         ) {
             Icon(Icons.Default.ArrowForward, contentDescription = "Go")

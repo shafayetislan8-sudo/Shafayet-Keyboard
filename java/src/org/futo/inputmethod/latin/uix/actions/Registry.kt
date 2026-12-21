@@ -231,7 +231,7 @@ fun String.toActionList(): List<Action> = split(",").mapNotNull { AllActionsMap[
 val DefaultActionSettings = mapOf(
     ActionCategory.ActionKey to listOf(EmojiAction),
     ActionCategory.PinnedKey to listOf(SwitchLanguageAction),
-    ActionCategory.Favorites to listOf(SystemVoiceInputAction, UndoAction, RedoAction, TextEditAction, ClipboardHistoryAction, ThemeAction, TranslateAction),
+    ActionCategory.Favorites to listOf(VoiceInputAction, UndoAction, RedoAction, TextEditAction, ClipboardHistoryAction, ThemeAction, TranslateAction),
     ActionCategory.More to listOf(), // Remaining actions get populated automatically by ensureWellFormed
     ActionCategory.Disabled to listOf(MemoryDebugAction, VoiceInputAction)
 )

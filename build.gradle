@@ -51,8 +51,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 34
-        versionName "1.0.8"
-        versionCode 10939
+        versionName = System.getenv("APP_VERSION_NAME") ?: "1.0.8"
+        versionCode = (System.getenv("APP_VERSION_CODE") ?: "10939").toInteger()
 
         applicationId 'com.shafayet.keyboard'
         testApplicationId 'org.futo.inputmethod.latin.tests'
@@ -208,12 +208,11 @@ android {
         kotlinCompilerExtensionVersion '1.5.5'
     }
 
+    // Build one universal APK containing native libraries for all supported ABIs.
+    // This avoids separate ABI-specific APK outputs.
     splits {
         abi {
-            enable true
-            reset()
-            include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
-            universalApk true
+            enable false
         }
     }
 

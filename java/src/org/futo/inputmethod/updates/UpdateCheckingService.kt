@@ -7,7 +7,7 @@ import android.app.job.JobParameters
 import android.app.job.JobService
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import org.futo.inputmethod.latin.uix.settings.SettingsActivity
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -17,8 +17,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.futo.inputmethod.latin.R
 
-const val CHANNEL_ID = "UPDATES"
-const val NOTIFICATION_ID = 1
+const val CHANNEL_ID = "SHAFAYET_KEYBOARD_UPDATES"
+const val LEGACY_NOTIFICATION_ID = 1
+const val NOTIFICATION_ID = 2
 
 class UpdateCheckingService : JobService() {
     private var job: Job? = null
@@ -38,7 +39,7 @@ class UpdateCheckingService : JobService() {
                         val channel = NotificationChannel(
                             CHANNEL_ID,
                             "Update Notifications",
-                            NotificationManager.IMPORTANCE_MIN
+                            NotificationManager.IMPORTANCE_DEFAULT
                         )
 
                         manager.createNotificationChannel(channel)
@@ -47,7 +48,7 @@ class UpdateCheckingService : JobService() {
                     val contentIntent = PendingIntent.getActivity(
                         applicationContext,
                         0,
-                        Intent(Intent.ACTION_VIEW, Uri.parse(updateResult.apkUrl)),
+                        Intent(applicationContext, SettingsActivity::class.java).putExtra("navDest", "update"),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
 
@@ -56,6 +57,7 @@ class UpdateCheckingService : JobService() {
                         .setContentText(getString(R.string.update_available_notification,"${UpdateResult.currentVersionString()} -> ${updateResult.nextVersionString}"))
                         .setSmallIcon(R.drawable.ic_launcher_foreground)
                         .setContentIntent(contentIntent)
+                        .setAutoCancel(true)
 
                     manager.notify(NOTIFICATION_ID, notification.build())
                 }
