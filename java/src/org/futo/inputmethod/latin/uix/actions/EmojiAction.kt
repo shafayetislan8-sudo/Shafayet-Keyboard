@@ -649,6 +649,7 @@ fun EmojiGrid(
     var recentEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
     var favoriteEmojis by remember(context) { mutableStateOf<List<EmojiItem>>(emptyList()) }
     val scope = rememberCoroutineScope()
+    var selectedPanel by rememberSaveable { mutableStateOf("Emoji") }
 
     // Load persisted recents without blocking the UI thread. Keep this state live so
     // selecting an emoji immediately updates the Recent section, just like a keyboard.
@@ -700,7 +701,7 @@ fun EmojiGrid(
 
     Column {
         // Redmi-style category strip stays above the emoji grid.
-        if(!isSearching) {
+        if(!isSearching && selectedPanel == "Emoji") {
             EmojiNavigation(
                 showKeys = false,
                 onExit = onExit,
@@ -715,6 +716,7 @@ fun EmojiGrid(
             )
         }
 
+        if (selectedPanel == "Emoji") {
         Emojis(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
@@ -750,6 +752,21 @@ fun EmojiGrid(
             },
             isFavorite = { value -> favoriteEmojis.any { it.emoji == value } }
         )
+        } else {
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1.0f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    when (selectedPanel) {
+                        "Sticker" -> "No stickers downloaded"
+                        "GIF" -> "GIFs will appear here"
+                        else -> "Choose an image from your device"
+                    },
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
+                )
+            }
+        }
 
         if (!isSearching) {
             Surface(
@@ -761,7 +778,29 @@ fun EmojiGrid(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     LettersKey(onExit)
-                    Spacer(modifier = Modifier.weight(1.0f))
+                    Row(
+                        modifier = Modifier.weight(1.0f),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf("Emoji", "Sticker", "GIF", "Image").forEach { panel ->
+                            Text(
+                                text = when (panel) {
+                                    "Emoji" -> "☺"
+                                    "Sticker" -> "▣"
+                                    "GIF" -> "GIF"
+                                    else -> "▧"
+                                },
+                                color = if (selectedPanel == panel) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f),
+                                fontSize = if (panel == "GIF") 12.sp else 20.sp,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { selectedPanel = panel }
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
                     BackspaceKey(onBackspace)
                 }
             }
