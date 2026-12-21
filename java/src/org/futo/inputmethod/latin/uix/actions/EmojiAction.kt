@@ -968,11 +968,15 @@ val EmojiAction = Action(
                 val view = LocalView.current
                 state.emojis.value?.let { emojis ->
                     EmojiGrid(onClick = {
-                        manager.typeText(it.emoji)
-                        manager.getLifecycleScope().launch(Dispatchers.IO) {
-                            manager.getContext().useEmoji(it.emoji)
+                        // Persist the Recent history before inserting text. Insertion can
+                        // close the action window, so the write must finish first.
+                        manager.getLifecycleScope().launch {
+                            withContext(Dispatchers.IO) {
+                                manager.getContext().useEmoji(it.emoji)
+                            }
+                            manager.typeText(it.emoji)
+                            manager.performHapticAndAudioFeedback(Constants.CODE_EMOJI, view)
                         }
-                        manager.performHapticAndAudioFeedback(Constants.CODE_EMOJI, view)
                     }, onExit = {
                         manager.closeActionWindow()
                         manager.performHapticAndAudioFeedback(Constants.CODE_SWITCH_ALPHA_SYMBOL, view)
