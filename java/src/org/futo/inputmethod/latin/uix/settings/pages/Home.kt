@@ -49,9 +49,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
-import org.futo.inputmethod.announcements.Announcement
-import org.futo.inputmethod.announcements.AnnouncementManager
-import org.futo.inputmethod.announcements.AnnouncementSheet
 import org.futo.inputmethod.latin.ActiveSubtype
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.R
@@ -138,15 +135,9 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
     var availableUpdate by remember { mutableStateOf<AppUpdate?>(null) }
     val coroutineScope = rememberCoroutineScope()
 
-    // Announcement manager & state
     val (actionBarShown, setActionBarShown) = useDataStore(ActionBarDisplayedSetting)
     val (isNumberRowActive, setNumberRowActive) = useSharedPrefsBool(Settings.PREF_ENABLE_NUMBER_ROW, false)
     val (isPinSpacebarActive, setPinSpacebarActive) = useSharedPrefsBool(Settings.PREF_PIN_KEYBOARD_NAME_ON_SPACEBAR, true)
-
-    val announcementManager = remember { AnnouncementManager.getInstance(context) }
-    val availableAnnouncement by announcementManager.availableAnnouncement.collectAsState()
-    val isCheckingAnnouncement by announcementManager.isChecking.collectAsState()
-    var showAnnouncementSheet by remember { mutableStateOf(false) }
 
     val currentSubtypes = useDataStoreValue(SubtypesSetting)
     val akkhorSubtype = "bn_BD:KeyboardLayoutSet=bengali_akkhor:"
@@ -185,9 +176,6 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
             availableUpdate = update
             showUpdateSheet = true
         }
-
-        // Check for announcements in background
-        announcementManager.checkForAnnouncements(coroutineScope, forceShow = false)
     }
 
     Column(
@@ -394,7 +382,7 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // 4. CUSTOMIZATION & ANNOUNCEMENTS
+            // 4. CUSTOMIZATION
             SectionHeader(title = "Customization", modifier = Modifier.padding(horizontal = 16.dp))
             NeuCard(
                 modifier = Modifier
@@ -413,27 +401,6 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
                         .fillMaxWidth()
                         .height(1.dp)
                         .background(DividerColor)
-                )
-                NavigationItem(
-                    title = "Announcements",
-                    style = NavigationItemStyle.HomeSecondary,
-                    navigate = {
-                        announcementManager.checkForAnnouncements(coroutineScope, forceShow = true) { res ->
-                            res.fold(
-                                onSuccess = { ann ->
-                                    if (ann != null) {
-                                        showAnnouncementSheet = true
-                                    } else {
-                                        Toast.makeText(context, "No new announcements", Toast.LENGTH_SHORT).show()
-                                    }
-                                },
-                                onFailure = {
-                                    Toast.makeText(context, "No new announcements", Toast.LENGTH_SHORT).show()
-                                }
-                            )
-                        }
-                    },
-                    icon = painterResource(id = R.drawable.ic_campaign)
                 )
                 if (isDeveloper || LocalInspectionMode.current) {
                     Box(
@@ -602,16 +569,6 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
         UpdateSheet(
             update = availableUpdate!!,
             onDismiss = { showUpdateSheet = false }
-        )
-    }
-
-    if (showAnnouncementSheet && availableAnnouncement != null) {
-        AnnouncementSheet(
-            announcement = availableAnnouncement!!,
-            onDismiss = {
-                showAnnouncementSheet = false
-                availableAnnouncement?.let { announcementManager.dismissAnnouncement(it.id) }
-            }
         )
     }
 }
