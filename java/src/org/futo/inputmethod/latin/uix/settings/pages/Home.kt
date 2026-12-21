@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.launch
 import org.futo.inputmethod.latin.ActiveSubtype
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.R
@@ -133,7 +132,6 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
     val isCheckingUpdate by UpdateChecker.isChecking.collectAsState()
     var showUpdateSheet by remember { mutableStateOf(false) }
     var availableUpdate by remember { mutableStateOf<AppUpdate?>(null) }
-    val coroutineScope = rememberCoroutineScope()
 
     val (actionBarShown, setActionBarShown) = useDataStore(ActionBarDisplayedSetting)
     val (isNumberRowActive, setNumberRowActive) = useSharedPrefsBool(Settings.PREF_ENABLE_NUMBER_ROW, false)
@@ -396,7 +394,7 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // 4. CUSTOMIZATION & ANNOUNCEMENTS
+            // 4. CUSTOMIZATION
             SectionHeader(title = "Customization", modifier = Modifier.padding(horizontal = 16.dp))
             NeuCard(
                 modifier = Modifier
