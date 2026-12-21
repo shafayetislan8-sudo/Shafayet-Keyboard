@@ -48,7 +48,7 @@ class UpdateCheckingService : JobService() {
                     val contentIntent = PendingIntent.getActivity(
                         applicationContext,
                         0,
-                        Intent(applicationContext, SettingsActivity::class.java),
+                        Intent(applicationContext, SettingsActivity::class.java).putExtra("navDest", "update"),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
 
