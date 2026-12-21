@@ -2,6 +2,7 @@ package org.futo.inputmethod.updates
 
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.os.Build
@@ -53,6 +54,8 @@ const val JOB_ID: Int = 15782788
 
 fun scheduleUpdateCheckingJob(context: Context) {
     val jobScheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    notificationManager.cancel(LEGACY_NOTIFICATION_ID)
 
     val builder = JobInfo.Builder(
         JOB_ID,
